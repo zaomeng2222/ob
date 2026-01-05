@@ -1,0 +1,41 @@
+name: Build Windows 32-bit DLL (c-shared)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows-386:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.20'
+
+      - name: Install MinGW-w64 (i686)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686
+
+      - name: Build 32-bit DLL (c-shared)
+        env:
+          GOOS: windows
+          GOARCH: 386
+          CC: i686-w64-mingw32-gcc
+        run: |
+          go env
+          go build -v -buildmode=c-shared -o ob32.dll main.go
+          ls -l
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ob32-windows-386
+          path: |
+            ob32.dll
+            ob32.h
